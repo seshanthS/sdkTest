@@ -17,6 +17,8 @@ end
 target 'sdkTest' do
   config = use_native_modules!
 
+  pod "NFCPassportReader", git: "https://github.com/seshanthS/NFCPassportReader", commit: "9eff7c4e3a9037fdc1e03301584e0d5dcf14d76b"
+
   use_react_native!(
     :path => config[:reactNativePath],
     # An absolute path to your application root.
