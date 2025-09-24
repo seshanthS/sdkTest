@@ -1,4 +1,61 @@
-// Self SDK Demo Component
+/**
+ * Self SDK Live Demo Component
+ * 
+ * COMPLETE DEMO SCRIPT:
+ * ====================
+ * 
+ * "Today I'll show you how the Self SDK enables secure, privacy-preserving 
+ * document verification. We'll scan a real passport and demonstrate how you can 
+ * verify identity without compromising personal data."
+ * 
+ * DEMO FLOW OVERVIEW:
+ * ==================
+ * Step 1: MRZ Scan - Extract data from the Machine Readable Zone of a passport/ID
+ * Step 2: NFC Scan - Read encrypted data from the document's NFC chip  
+ * Step 3: Document Validation - Verify the document's authenticity
+ * Step 4: Proof Generation - Create privacy-preserving proofs (e.g., age verification)
+ * 
+ * PRESENTATION TALKING POINTS:
+ * ============================
+ * 
+ * OPENING:
+ * "The Self SDK solves the fundamental problem of digital identity verification.
+ * Instead of sharing copies of your passport or ID, you can prove specific claims
+ * about yourself (like being over 21) without revealing unnecessary personal data."
+ * 
+ * DURING MRZ SCAN:
+ * "First, we scan the Machine Readable Zone - those two lines of text at the 
+ * bottom of your passport. This gives us the basic info needed to unlock the 
+ * secure NFC chip embedded in modern documents."
+ * 
+ * DURING NFC SCAN:
+ * "Now we're reading the encrypted chip. This contains much richer data including
+ * biometric information and cryptographic signatures from the issuing government.
+ * The MRZ data acts as the key to decrypt this information."
+ * 
+ * DURING VALIDATION:
+ * "The SDK cryptographically verifies this is a genuine, unmodified document
+ * by checking digital signatures and certificate chains from the issuing country."
+ * 
+ * DURING PROOF GENERATION:
+ * "Finally, instead of sharing the raw passport data, we generate a privacy-
+ * preserving proof. In this example, we prove the person is over 18 without 
+ * revealing their exact age or birth date. This proof can be verified by others
+ * without accessing any personal information."
+ * 
+ * CLOSING:
+ * "This enables a new paradigm for digital identity - prove what you need to prove,
+ * nothing more. Perfect for age verification, nationality checks, or any scenario
+ * where you need trusted identity verification with maximum privacy."
+ * 
+ * WHAT YOU'LL NEED FOR THE DEMO:
+ * ==============================
+ * - A modern passport or national ID card with NFC chip
+ * - Device with NFC capability enabled  
+ * - Good lighting for MRZ scanning
+ * - Backup plan (screenshots/video) in case of technical issues
+ */
+
 import React, { useState } from 'react';
 import {
   View,
@@ -17,9 +74,25 @@ export const SelfDemo: React.FC = () => {
   const [scanResult, setScanResult] = useState<ScanResult | null>(null);
   const [isScanning, setIsScanning] = useState(false);
 
+  /**
+   * DEMO STEP 1: MRZ SCANNING
+   * =========================
+   * 
+   * EXPLAIN TO AUDIENCE:
+   * - MRZ = Machine Readable Zone (the two lines of text at bottom of passport)
+   * - This extracts basic info like passport number, birth date, expiry date
+   * - This data is needed to unlock the NFC chip in step 2
+   * 
+   * DEMO INSTRUCTIONS:
+   * 1. Hold passport steady with MRZ clearly visible
+   * 2. Ensure good lighting
+   * 3. Keep document flat and in focus
+   * 4. Scanner will automatically detect and read the MRZ
+   */
   const handleMRZScan = async () => {
     try {
       setIsScanning(true);
+      // Scan the Machine Readable Zone of the document
       const result = await client.scanDocument({
         mode: 'mrz',
       });
@@ -35,6 +108,23 @@ export const SelfDemo: React.FC = () => {
     }
   };
 
+  /**
+   * DEMO STEP 2: NFC SCANNING
+   * =========================
+   * 
+   * EXPLAIN TO AUDIENCE:
+   * - Uses MRZ data from step 1 as the "key" to unlock the NFC chip
+   * - Reads encrypted biometric and document data from the chip
+   * - This provides much richer data than MRZ alone
+   * - Enables cryptographic verification of document authenticity
+   * 
+   * DEMO INSTRUCTIONS:
+   * 1. Make sure NFC is enabled on device
+   * 2. Place passport on back of phone (near NFC antenna)
+   * 3. Keep steady - scanning takes 10-30 seconds
+   * 4. You'll feel/hear vibration when chip is detected
+   * 5. Don't move until scan completes
+   */
   const handleNFCScan = async () => {
     if (!mrzInfo) {
       Alert.alert('Error', 'Please scan MRZ first to get passport details');
@@ -43,6 +133,7 @@ export const SelfDemo: React.FC = () => {
 
     try {
       setIsScanning(true);
+      // Use MRZ data to authenticate and read the NFC chip
       const result = await client.scanDocument({
         mode: 'nfc',
         passportNumber: mrzInfo.documentNumber,
@@ -58,6 +149,22 @@ export const SelfDemo: React.FC = () => {
     }
   };
 
+  /**
+   * DEMO STEP 3: DOCUMENT VALIDATION
+   * ================================
+   * 
+   * EXPLAIN TO AUDIENCE:
+   * - Cryptographically verifies the document is authentic and unmodified
+   * - Checks digital signatures from the issuing country
+   * - Validates certificate chains and revocation status
+   * - Ensures the document hasn't been tampered with
+   * 
+   * DEMO NOTES:
+   * - This happens automatically after NFC scan
+   * - Results show various validation checks (signatures, certificates, etc.)
+   * - A real document should pass all validation checks
+   * - This is what enables trust in the document data
+   */
   const handleValidateDocument = async () => {
     if (!scanResult || scanResult.mode !== 'nfc') {
       Alert.alert('Error', 'Please scan a document first');
@@ -65,6 +172,7 @@ export const SelfDemo: React.FC = () => {
     }
 
     try {
+      // Perform cryptographic validation of the document
       const validationResult = await client.validateDocument({
         scan: scanResult,
       });
@@ -74,6 +182,26 @@ export const SelfDemo: React.FC = () => {
     }
   };
 
+  /**
+   * DEMO STEP 4: PROOF GENERATION
+   * =============================
+   * 
+   * EXPLAIN TO AUDIENCE:
+   * - Creates privacy-preserving proofs without revealing raw data
+   * - Example: Prove you're over 18 without revealing exact age or birthdate
+   * - Uses zero-knowledge cryptography
+   * - Proof can be verified by others without accessing personal data
+   * 
+   * THIS EXAMPLE:
+   * - Generates an "age verification" proof for minimum age 18
+   * - Only reveals true/false for age requirement, not actual age
+   * - Could be used for age-restricted purchases, services, etc.
+   * 
+   * OTHER POSSIBLE PROOFS:
+   * - Nationality verification
+   * - Document expiry validation
+   * - Custom attribute proofs
+   */
   const handleGenerateProof = async () => {
     if (!scanResult || scanResult.mode !== 'nfc') {
       Alert.alert('Error', 'Please scan and validate a document first');
@@ -81,6 +209,7 @@ export const SelfDemo: React.FC = () => {
     }
 
     try {
+      // Configure what we want to prove (age ≥ 18 in this example)
       const proofRequest = {
         type: 'disclose' as const,
         payload: {
@@ -89,6 +218,7 @@ export const SelfDemo: React.FC = () => {
         },
       };
 
+      // Generate the privacy-preserving proof
       const proof = await client.generateProof(proofRequest);
       Alert.alert('Success', 'Proof generated successfully!');
       console.log('Generated proof:', proof);
@@ -101,6 +231,13 @@ export const SelfDemo: React.FC = () => {
     <ScrollView style={styles.container}>
       <Text style={styles.title}>Self SDK Demo</Text>
 
+      {/* 
+        DEMO SECTION 1: DOCUMENT SCANNING
+        =================================
+        - Start here: First scan MRZ, then NFC
+        - Notice how NFC button is disabled until MRZ is complete
+        - This shows the sequential dependency
+      */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Document Scanning</Text>
 
@@ -110,7 +247,7 @@ export const SelfDemo: React.FC = () => {
           disabled={isScanning}
         >
           <Text style={styles.buttonText}>
-            {isScanning ? 'Scanning...' : 'Scan MRZ'}
+            {isScanning ? 'Scanning...' : '1. Scan MRZ'}
           </Text>
         </TouchableOpacity>
 
@@ -123,11 +260,18 @@ export const SelfDemo: React.FC = () => {
           disabled={!mrzInfo || isScanning}
         >
           <Text style={styles.buttonText}>
-            {isScanning ? 'Scanning...' : 'Scan NFC'}
+            {isScanning ? 'Scanning...' : '2. Scan NFC'}
           </Text>
         </TouchableOpacity>
       </View>
 
+      {/* 
+        DEMO SECTION 2: DOCUMENT PROCESSING
+        ===================================
+        - These buttons become available after NFC scan
+        - Shows how validation and proof generation work
+        - Both require the complete NFC scan data
+      */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Document Processing</Text>
 
@@ -139,7 +283,7 @@ export const SelfDemo: React.FC = () => {
           onPress={handleValidateDocument}
           disabled={!scanResult || scanResult.mode !== 'nfc'}
         >
-          <Text style={styles.buttonText}>Validate Document</Text>
+          <Text style={styles.buttonText}>3. Validate Document</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -150,13 +294,20 @@ export const SelfDemo: React.FC = () => {
           onPress={handleGenerateProof}
           disabled={!scanResult || scanResult.mode !== 'nfc'}
         >
-          <Text style={styles.buttonText}>Generate Proof</Text>
+          <Text style={styles.buttonText}>4. Generate Proof</Text>
         </TouchableOpacity>
       </View>
 
+      {/* 
+        DEMO DATA DISPLAY: MRZ RESULTS
+        ==============================
+        - This section appears after successful MRZ scan
+        - Shows the basic document data extracted from MRZ
+        - Point out this is just the basic info needed for NFC unlock
+      */}
       {mrzInfo && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>MRZ Information</Text>
+          <Text style={styles.sectionTitle}>📄 MRZ Information Extracted</Text>
           <Text style={styles.infoText}>
             Document Number: {mrzInfo.documentNumber}
           </Text>
@@ -175,14 +326,24 @@ export const SelfDemo: React.FC = () => {
         </View>
       )}
 
+      {/* 
+        DEMO DATA DISPLAY: NFC RESULTS
+        ==============================
+        - This section appears after successful NFC scan
+        - Shows what data groups were successfully read from chip
+        - Indicates much richer data is now available for validation/proofs
+      */}
       {scanResult && scanResult.mode === 'nfc' && scanResult.passportData && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>NFC Data Available</Text>
+          <Text style={styles.sectionTitle}>📡 NFC Data Successfully Read</Text>
           <Text style={styles.infoText}>
             Document Type: {scanResult.passportData.documentType}
           </Text>
           <Text style={styles.infoText}>
-            Data Groups: {scanResult.passportData.dgPresents?.join(', ')}
+            Data Groups Available: {scanResult.passportData.dgPresents?.join(', ')}
+          </Text>
+          <Text style={styles.infoText}>
+            ✅ Ready for validation and proof generation
           </Text>
         </View>
       )}

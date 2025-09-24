@@ -13,6 +13,8 @@ const config = {
     path.resolve(__dirname, '../../selfxyz/selfapp/packages/mobile-sdk-alpha'),
     // Include the common package that the SDK depends on
     path.resolve(__dirname, '../../selfxyz/selfapp/packages/mobile-sdk-alpha/node_modules/@selfxyz/common'),
+    // Include the selfapp common directory for @anon-aadhaar/core
+    path.resolve(__dirname, '../../selfxyz/selfapp/common'),
   ],
   resolver: {
     alias: {
@@ -20,15 +22,22 @@ const config = {
       'buffer': 'buffer',
       'stream': 'stream-browserify',
       'util': 'util',
+      'process': 'process',
+      'string_decoder': 'string_decoder',
     },
     fallback: {
       'crypto': require.resolve('react-native-crypto'),
       'buffer': require.resolve('buffer'),
       'stream': require.resolve('stream-browserify'),
       'util': require.resolve('util'),
+      'process': require.resolve('process'),
+      'string_decoder': require.resolve('string_decoder'),
       'fs': false,
       'path': false,
       'os': false,
+      'net': false,
+      'tls': false,
+      'child_process': false,
     },
     // Enable symlink support for local packages
     symlinks: true,
@@ -37,7 +46,19 @@ const config = {
       path.resolve(__dirname, 'node_modules'),
       path.resolve(__dirname, '../../selfxyz/selfapp/packages/mobile-sdk-alpha/node_modules'),
       path.resolve(__dirname, '../../selfxyz/selfapp/node_modules'),
+      path.resolve(__dirname, '../../selfxyz/selfapp/common/node_modules'),
     ],
+    // Force crypto resolution to use polyfill regardless of where it's loaded from
+    resolverMainFields: ['react-native', 'browser', 'main'],
+    platforms: ['ios', 'android', 'native', 'web'],
+  },
+  transformer: {
+    getTransformOptions: async () => ({
+      transform: {
+        experimentalImportSupport: false,
+        inlineRequires: true,
+      },
+    }),
   },
 };
 
