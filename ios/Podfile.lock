@@ -8,11 +8,15 @@ PODS:
   - hermes-engine (0.81.1):
     - hermes-engine/Pre-built (= 0.81.1)
   - hermes-engine/Pre-built (0.81.1)
+  - Mixpanel-swift (5.0.0):
+    - Mixpanel-swift/Complete (= 5.0.0)
+  - Mixpanel-swift/Complete (5.0.0)
   - mobile-sdk-alpha (0.1.0):
     - NFCPassportReader
     - QKMRZParser
     - React-Core
-  - NFCPassportReader (2.1.2):
+  - NFCPassportReader (2.1.1):
+    - Mixpanel-swift (~> 5.0.0)
     - OpenSSL-Universal (= 1.1.1900)
   - OpenSSL-Universal (1.1.1900)
   - QKMRZParser (2.0.0)
@@ -2392,6 +2396,7 @@ DEPENDENCIES:
   - glog (from `../node_modules/react-native/third-party-podspecs/glog.podspec`)
   - hermes-engine (from `../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`)
   - "mobile-sdk-alpha (from `../node_modules/@selfxyz/mobile-sdk-alpha`)"
+  - "NFCPassportReader (from `git@github.com:selfxyz/NFCPassportReader.git`, commit `9eff7c4e3a9037fdc1e03301584e0d5dcf14d76b`)"
   - RCT-Folly (from `../node_modules/react-native/third-party-podspecs/RCT-Folly.podspec`)
   - RCTDeprecation (from `../node_modules/react-native/ReactApple/Libraries/RCTFoundation/RCTDeprecation`)
   - RCTRequired (from `../node_modules/react-native/Libraries/Required`)
@@ -2465,7 +2470,7 @@ DEPENDENCIES:
 
 SPEC REPOS:
   trunk:
-    - NFCPassportReader
+    - Mixpanel-swift
     - OpenSSL-Universal
     - QKMRZParser
     - SocketRocket
@@ -2488,6 +2493,9 @@ EXTERNAL SOURCES:
     :tag: hermes-2025-07-07-RNv0.81.0-e0fc67142ec0763c6b6153ca2bf96df815539782
   mobile-sdk-alpha:
     :path: "../node_modules/@selfxyz/mobile-sdk-alpha"
+  NFCPassportReader:
+    :commit: 9eff7c4e3a9037fdc1e03301584e0d5dcf14d76b
+    :git: "git@github.com:selfxyz/NFCPassportReader.git"
   RCT-Folly:
     :podspec: "../node_modules/react-native/third-party-podspecs/RCT-Folly.podspec"
   RCTDeprecation:
@@ -2625,6 +2633,11 @@ EXTERNAL SOURCES:
   Yoga:
     :path: "../node_modules/react-native/ReactCommon/yoga"
 
+CHECKOUT OPTIONS:
+  NFCPassportReader:
+    :commit: 9eff7c4e3a9037fdc1e03301584e0d5dcf14d76b
+    :git: "git@github.com:selfxyz/NFCPassportReader.git"
+
 SPEC CHECKSUMS:
   boost: 7e761d76ca2ce687f7cc98e698152abd03a18f90
   DoubleConversion: cb417026b2400c8f53ae97020b2be961b59470cb
@@ -2633,8 +2646,9 @@ SPEC CHECKSUMS:
   fmt: a40bb5bd0294ea969aaaba240a927bd33d878cdd
   glog: 5683914934d5b6e4240e497e0f4a3b42d1854183
   hermes-engine: 4f8246b1f6d79f625e0d99472d1f3a71da4d28ca
+  Mixpanel-swift: e9bef28a9648faff384d5ba6f48ecc2787eb24c0
   mobile-sdk-alpha: 126edf71b65b5a9e294725e4353c2705fa0fd20d
-  NFCPassportReader: 57c7824f4f5d620ce77eb8beb145a3469f0a7be5
+  NFCPassportReader: 48873f856f91215dbfa1eaaec20eae639672862e
   OpenSSL-Universal: 84efb8a29841f2764ac5403e0c4119a28b713346
   QKMRZParser: 6b419b6f07d6bff6b50429b97de10846dc902c29
   RCT-Folly: 846fda9475e61ec7bcbf8a3fe81edfcaeb090669
@@ -2707,6 +2721,6 @@ SPEC CHECKSUMS:
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
   Yoga: 11c9686a21e2cd82a094a723649d9f4507200fb0
 
-PODFILE CHECKSUM: fd93257c52ed0625dd31778efd865cbaf43b3b53
+PODFILE CHECKSUM: 542c3f04aa53fe03c101d25c02deb1e41915eadc
 
 COCOAPODS: 1.16.2

@@ -24,6 +24,9 @@ const config = {
       'util': 'util',
       'process': 'process',
       'string_decoder': 'string_decoder',
+      'fs': false,
+      'constants': false,
+      'web-worker': false,
     },
     fallback: {
       'crypto': require.resolve('react-native-crypto'),
@@ -38,6 +41,8 @@ const config = {
       'net': false,
       'tls': false,
       'child_process': false,
+      'constants': false,
+      'web-worker': false,
     },
     // Enable symlink support for local packages
     symlinks: true,
@@ -48,6 +53,47 @@ const config = {
       path.resolve(__dirname, '../../selfxyz/selfapp/node_modules'),
       path.resolve(__dirname, '../../selfxyz/selfapp/common/node_modules'),
     ],
+    // Make sure certain modules are always resolved correctly
+    resolveRequest: (context, moduleName, platform) => {
+      if (moduleName === 'crypto') {
+        return {
+          filePath: require.resolve('react-native-crypto'),
+          type: 'sourceFile',
+        };
+      }
+      if (moduleName === 'fs') {
+        return {
+          type: 'empty',
+        };
+      }
+      if (moduleName === 'path') {
+        return {
+          type: 'empty',
+        };
+      }
+      if (moduleName === 'os') {
+        return {
+          type: 'empty',
+        };
+      }
+      if (moduleName === 'constants') {
+        return {
+          type: 'empty',
+        };
+      }
+      if (moduleName === 'web-worker') {
+        return {
+          type: 'empty',
+        };
+      }
+      // Handle dynamic imports that Metro can't resolve
+      if (moduleName.includes('web-worker') || moduleName.includes('worker_threads')) {
+        return {
+          type: 'empty',
+        };
+      }
+      return context.resolveRequest(context, moduleName, platform);
+    },
     // Force crypto resolution to use polyfill regardless of where it's loaded from
     resolverMainFields: ['react-native', 'browser', 'main'],
     platforms: ['ios', 'android', 'native', 'web'],
@@ -55,7 +101,7 @@ const config = {
   transformer: {
     getTransformOptions: async () => ({
       transform: {
-        experimentalImportSupport: false,
+        experimentalImportSupport: true,
         inlineRequires: true,
       },
     }),
