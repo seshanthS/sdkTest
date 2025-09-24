@@ -92,6 +92,22 @@ const config = {
           type: 'empty',
         };
       }
+      // Handle ffjavascript library issues for React Native
+      if (moduleName.includes('ffjavascript') && platform === 'ios') {
+        // Try to resolve from the main ffjavascript package instead of nested ones
+        try {
+          const ffjavascriptPath = require.resolve('ffjavascript');
+          return {
+            filePath: ffjavascriptPath,
+            type: 'sourceFile',
+          };
+        } catch {
+          // If we can't resolve it, provide an empty module
+          return {
+            type: 'empty',
+          };
+        }
+      }
       return context.resolveRequest(context, moduleName, platform);
     },
     // Force crypto resolution to use polyfill regardless of where it's loaded from

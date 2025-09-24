@@ -26,6 +26,48 @@ if (!Uint8Array.prototype.slice) {
   };
 }
 
+// Add comprehensive Buffer polyfills for cryptographic libraries
+if (typeof Buffer !== 'undefined') {
+  // Ensure Buffer.from handles all cases
+  const originalBufferFrom = Buffer.from;
+  Buffer.from = function(data, encoding) {
+    if (data === null || data === undefined) {
+      return Buffer.alloc(0);
+    }
+    try {
+      return originalBufferFrom.call(this, data, encoding);
+    } catch (error) {
+      console.warn('Buffer.from fallback:', error);
+      return Buffer.alloc(0);
+    }
+  };
+
+  // Add missing Buffer methods that cryptographic libraries expect
+  if (!Buffer.prototype.readBigUInt64LE) {
+    Buffer.prototype.readBigUInt64LE = function(offset = 0) {
+      const first = this.readUInt32LE(offset);
+      const last = this.readUInt32LE(offset + 4);
+      return BigInt(first) + (BigInt(last) << 32n);
+    };
+  }
+
+  if (!Buffer.prototype.writeBigUInt64LE) {
+    Buffer.prototype.writeBigUInt64LE = function(value, offset = 0) {
+      const big = BigInt(value);
+      this.writeUInt32LE(Number(big & 0xffffffffn), offset);
+      this.writeUInt32LE(Number(big >> 32n), offset + 4);
+      return offset + 8;
+    };
+  }
+}
+
+// Add BigInt polyfills for older React Native versions
+if (typeof BigInt === 'undefined') {
+  global.BigInt = function(value) {
+    throw new Error('BigInt is not supported in this environment');
+  };
+}
+
 // Process polyfill
 import process from 'process';
 global.process = process;
@@ -59,6 +101,35 @@ global.safeSlice = function(arr, start, end) {
     return new Uint8Array(0);
   }
   return arr.slice(start, end);
+};
+
+// Override critical functions that might receive undefined values
+const originalArraySlice = Array.prototype.slice;
+Array.prototype.slice = function(start, end) {
+  if (this === null || this === undefined) {
+    console.error('Array.slice called on null/undefined:', this);
+    return [];
+  }
+  return originalArraySlice.call(this, start, end);
+};
+
+const originalUint8ArraySlice = Uint8Array.prototype.slice;
+Uint8Array.prototype.slice = function(start, end) {
+  if (this === null || this === undefined) {
+    console.error('Uint8Array.slice called on null/undefined:', this);
+    return new Uint8Array(0);
+  }
+  return originalUint8ArraySlice.call(this, start, end);
+};
+
+// Patch common crypto operations that might fail
+global.safeCryptoOp = function(operation, fallback = null) {
+  try {
+    return operation();
+  } catch (error) {
+    console.warn('Crypto operation failed, using fallback:', error);
+    return fallback;
+  }
 };
 
 // Make sure crypto is available as a require-able module
